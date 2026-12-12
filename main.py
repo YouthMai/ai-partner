@@ -2,6 +2,7 @@ import json
 import os
 from datetime import datetime
 from typing import Any
+from urllib import request
 
 import uvicorn
 from fastapi import FastAPI
@@ -50,6 +51,12 @@ async def create_session(request: CreateSessionRequest)->ApiResponse:
     return ApiResponse(code=200,message="创建会话成功",data=session_name)
 
 
+@app.get("/api/sessions",summary="获取会话列表",response_model=ApiResponse)
+async def get_sessions()->ApiResponse:
+    if os.path.exists(SESSION_PATH):
+        sessions_names = [ item[:-5] for item in os.listdir(SESSION_PATH) if item.endswith(".json") ]
+        sessions_names.sort(reverse=True)
+    return ApiResponse(code=200,message="获取会话列表成功",data=sessions_names)
 
 @app.get("/api/presets")
 def get_presets():
