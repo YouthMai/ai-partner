@@ -30,26 +30,25 @@ def create_session_name():
 
 def get_session_path(session_name:str):
     return f"{SESSION_PATH}/{session_name}.json"
-os.makedirs(SESSION_PATH)
+
+if not os.path.exists(SESSION_PATH):
+    os.makedirs(SESSION_PATH)
+
 @app.post("/api/sessions",summary="新建会话",response_model=ApiResponse)
 async def create_session(request: CreateSessionRequest)->ApiResponse:
     #     组装要保存的数据dict
     session_name = create_session_name()
     session_path = get_session_path(session_name)
-    if not os.path.exists(session_path):
-
-        session = {
+    session = {
             "nick_name":request.nick_name,
             "nature":request.nature,
             "session_name":session_name,
             "data": []
-        }
-        with open(session_path,"w",encoding="utf-8") as f:
-            json.dump(session,f,ensure_ascii=False,indent=2)
-        with open(session_path,"r",encoding="utf-8") as f:
-            sessions = json.load(f)
-        return ApiResponse(code=200,message="创建会话成功",data=session_name)
-    return ApiResponse(code=500,message="创建会话失败")
+    }
+    with open(session_path,"w",encoding="utf-8") as f:
+        json.dump(session,f,ensure_ascii=False,indent=2)
+    return ApiResponse(code=200,message="创建会话成功",data=session_name)
+
 
 
 @app.get("/api/presets")
